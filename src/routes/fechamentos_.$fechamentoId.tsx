@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link, ErrorComponent } from '@tanstack/react-router';
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
@@ -152,6 +153,7 @@ function FechamentoDetailPage() {
             </nav>
           </div>
           <div className="flex items-center gap-3">
+          <ThemeToggle />
             <span className="text-xs text-white/70 hidden sm:inline">{user.email}</span>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-white/70 hover:text-white hover:bg-white/10" onClick={() => signOut()} title="Sair">
               <LogOut className="h-4 w-4" />
@@ -181,7 +183,7 @@ function FechamentoDetailPage() {
         </div>
 
         {pendingFix && pendingFix.changed > 0 && (
-          <div className="mx-auto max-w-7xl rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 flex items-center justify-between gap-3">
+          <div className="mx-auto max-w-7xl rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-200 flex items-center justify-between gap-3">
             <span>
               {pendingFix.changed} linha(s) reclassificada(s) automaticamente como <strong>OK</strong> (CPF de pessoa física ou CT-e/Frete). As alterações estão sendo exibidas, mas ainda não foram salvas no banco.
             </span>

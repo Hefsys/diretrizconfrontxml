@@ -9,26 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as XmlsRouteImport } from './routes/xmls'
-import { Route as FechamentosRouteImport } from './routes/fechamentos'
-import { Route as EmpresasRouteImport } from './routes/empresas'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as EmpresasRouteImport } from './routes/empresas'
+import { Route as FechamentosRouteImport } from './routes/fechamentos'
+import { Route as XmlsRouteImport } from './routes/xmls'
 import { Route as FechamentosFechamentoIdRouteImport } from './routes/fechamentos_.$fechamentoId'
 
-const XmlsRoute = XmlsRouteImport.update({
-  id: '/xmls',
-  path: '/xmls',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FechamentosRoute = FechamentosRouteImport.update({
-  id: '/fechamentos',
-  path: '/fechamentos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmpresasRoute = EmpresasRouteImport.update({
-  id: '/empresas',
-  path: '/empresas',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -36,9 +26,19 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const EmpresasRoute = EmpresasRouteImport.update({
+  id: '/empresas',
+  path: '/empresas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FechamentosRoute = FechamentosRouteImport.update({
+  id: '/fechamentos',
+  path: '/fechamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const XmlsRoute = XmlsRouteImport.update({
+  id: '/xmls',
+  path: '/xmls',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FechamentosFechamentoIdRoute = FechamentosFechamentoIdRouteImport.update({
@@ -110,25 +110,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/xmls': {
-      id: '/xmls'
-      path: '/xmls'
-      fullPath: '/xmls'
-      preLoaderRoute: typeof XmlsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fechamentos': {
-      id: '/fechamentos'
-      path: '/fechamentos'
-      fullPath: '/fechamentos'
-      preLoaderRoute: typeof FechamentosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/empresas': {
-      id: '/empresas'
-      path: '/empresas'
-      fullPath: '/empresas'
-      preLoaderRoute: typeof EmpresasRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -138,11 +124,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/empresas': {
+      id: '/empresas'
+      path: '/empresas'
+      fullPath: '/empresas'
+      preLoaderRoute: typeof EmpresasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fechamentos': {
+      id: '/fechamentos'
+      path: '/fechamentos'
+      fullPath: '/fechamentos'
+      preLoaderRoute: typeof FechamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/xmls': {
+      id: '/xmls'
+      path: '/xmls'
+      fullPath: '/xmls'
+      preLoaderRoute: typeof XmlsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fechamentos_/$fechamentoId': {

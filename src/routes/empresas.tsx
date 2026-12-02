@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from '@tanstack/react-router';
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useEffect, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
@@ -175,6 +176,7 @@ function EmpresasPage() {
             </nav>
           </div>
           <div className="flex items-center gap-3">
+          <ThemeToggle />
             <span className="text-xs text-white/70 hidden sm:inline">{user.email}</span>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-white/70 hover:text-white hover:bg-white/10" onClick={() => signOut()} title="Sair">
               <LogOut className="h-4 w-4" />

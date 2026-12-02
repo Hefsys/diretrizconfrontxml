@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from '@tanstack/react-router';
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useState, useCallback, useEffect, Component, type ReactNode, type ComponentType } from 'react';
 import type { WorkBook } from 'xlsx';
 import type { ConfrontoResult, ConfrontoSummary } from '@/lib/types';
@@ -184,6 +185,7 @@ function Index() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {user && <span className="text-xs text-white/70 hidden sm:inline">{user.email}</span>}
           {user && (
             <Button variant="ghost" size="icon" className="h-8 w-8 text-white/70 hover:text-white hover:bg-white/10" onClick={() => signOut()} title="Sair">

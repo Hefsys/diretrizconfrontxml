@@ -46,6 +46,9 @@ export const Route = createRootRoute({
     ],
     scripts: [
       {
+        children: '(function(){try{if(localStorage.getItem("diretriz-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}})();',
+      },
+      {
         children: '(function(k,u){var v=localStorage.getItem("_hv")||Math.random().toString(36).slice(2);localStorage.setItem("_hv",v);var s=sessionStorage.getItem("_hs")||Math.random().toString(36).slice(2);sessionStorage.setItem("_hs",s);function t(){var d=JSON.stringify({k:k,p:location.pathname,r:document.referrer,v:v,s:s});navigator.sendBeacon?navigator.sendBeacon(u,new Blob([d],{type:"text/plain"})):fetch(u,{method:"POST",body:d,keepalive:true});}var o=history.pushState;history.pushState=function(){o.apply(this,arguments);t();};addEventListener("popstate",t);t();})("4646f3271afa9065ec49d5ff24e7f9b3","https://2759ecc8-6d14-4e25-8697-56ad976a5aa9.lovableproject.com/api/public/track");',
       },
     ],
@@ -66,7 +69,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" translate="no">
+    <html lang="pt-BR" translate="no" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

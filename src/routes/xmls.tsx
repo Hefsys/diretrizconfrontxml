@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from '@tanstack/react-router';
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -270,6 +271,7 @@ function XmlsPage() {
             </nav>
           </div>
           <div className="flex items-center gap-3">
+          <ThemeToggle />
             <span className="text-xs text-white/70 hidden sm:inline">{user.email}</span>
             <Button
               variant="ghost"
