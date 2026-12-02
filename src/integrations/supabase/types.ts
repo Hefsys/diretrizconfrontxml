@@ -32,6 +32,7 @@ export type Database = {
           uf: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           cidade?: string | null
@@ -81,7 +82,7 @@ export type Database = {
           id: string
           n_nf: string
           nome_emitente: string | null
-          row_data: Json
+          row_data: NonNullable<Json>
           serie: string
           sheet_name: string | null
           updated_at: string
@@ -91,6 +92,7 @@ export type Database = {
           v_st: number | null
           valor_contabil: number | null
         }
+        ComputedFields: never
         Insert: {
           cfop?: string | null
           ch_nfe?: string | null
@@ -103,7 +105,7 @@ export type Database = {
           id?: string
           n_nf: string
           nome_emitente?: string | null
-          row_data: Json
+          row_data: NonNullable<Json>
           serie?: string
           sheet_name?: string | null
           updated_at?: string
@@ -125,7 +127,7 @@ export type Database = {
           id?: string
           n_nf?: string
           nome_emitente?: string | null
-          row_data?: Json
+          row_data?: NonNullable<Json>
           serie?: string
           sheet_name?: string | null
           updated_at?: string
@@ -144,18 +146,19 @@ export type Database = {
           fechado_em: string
           fechado_por: string | null
           id: string
-          resultados: Json
-          resumo: Json
+          resultados: NonNullable<Json>
+          resumo: NonNullable<Json>
           titulo: string | null
         }
+        ComputedFields: never
         Insert: {
           competencia: string
           empresa_id: string
           fechado_em?: string
           fechado_por?: string | null
           id?: string
-          resultados: Json
-          resumo: Json
+          resultados: NonNullable<Json>
+          resumo: NonNullable<Json>
           titulo?: string | null
         }
         Update: {
@@ -164,8 +167,8 @@ export type Database = {
           fechado_em?: string
           fechado_por?: string | null
           id?: string
-          resultados?: Json
-          resumo?: Json
+          resultados?: NonNullable<Json>
+          resumo?: NonNullable<Json>
           titulo?: string | null
         }
         Relationships: [
@@ -188,6 +191,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string | null
           created_at?: string
@@ -215,6 +219,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -247,8 +252,9 @@ export type Database = {
           v_ipi: number | null
           v_nf: number | null
           x_nome: string | null
-          xml_data: Json
+          xml_data: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           cancelada?: boolean
           ch_nfe: string
@@ -266,7 +272,7 @@ export type Database = {
           v_ipi?: number | null
           v_nf?: number | null
           x_nome?: string | null
-          xml_data: Json
+          xml_data: NonNullable<Json>
         }
         Update: {
           cancelada?: boolean
@@ -285,7 +291,7 @@ export type Database = {
           v_ipi?: number | null
           v_nf?: number | null
           x_nome?: string | null
-          xml_data?: Json
+          xml_data?: NonNullable<Json>
         }
         Relationships: [
           {
