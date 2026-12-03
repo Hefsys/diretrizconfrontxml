@@ -686,8 +686,8 @@ export function ResultsSection({ results: initialResults, summary: initialSummar
         <SummaryCard label="Total Planilha" value={summaryForMonth.totalPlanilha} />
         <SummaryCard label="Total XMLs" value={summaryForMonth.totalXmls} />
         <SummaryCard label="OK" value={summaryForMonth.ok} color="text-emerald-600" />
-        <SummaryCard label="Divergentes" value={summaryForMonth.divergentes} color="text-amber-600" />
-        <SummaryCard label="Ausentes" value={summaryForMonth.ausentes} color="text-red-600" />
+        <SummaryCard label="Divergentes" value={summaryForMonth.divergentes} color="text-amber-600 dark:text-amber-300" />
+        <SummaryCard label="Ausentes" value={summaryForMonth.ausentes} color="text-red-600 dark:text-red-300" />
         <SummaryCard label="Não escriturados" value={summaryForMonth.naoEscriturados} color="text-blue-600" />
         <SummaryCard label="Canceladas" value={summaryForMonth.canceladas} color="text-zinc-600" />
       </div>
@@ -751,7 +751,7 @@ export function ResultsSection({ results: initialResults, summary: initialSummar
                         <TableCell className="max-w-[200px] truncate">{row.nomeEmitente}</TableCell>
                         <TableCell className="text-right font-mono">{formatCurrency(row.valorPlanilha)}</TableCell>
                         <TableCell className="text-right font-mono">{formatCurrency(row.valorXml)}</TableCell>
-                        <TableCell className={`text-right font-mono ${row.diferenca && row.diferenca !== 0 ? 'font-bold text-amber-600' : ''}`}>
+                        <TableCell className={`text-right font-mono ${row.diferenca && row.diferenca !== 0 ? 'font-bold text-amber-600 dark:text-amber-300' : ''}`}>
                           {row.diferenca !== null && row.diferenca !== 0
                             ? formatCurrency(row.diferenca)
                             : '—'}

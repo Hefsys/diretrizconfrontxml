@@ -72,13 +72,20 @@ function cnpjRaizOk(x: { cnpjEmitente?: string | null; cnpjDest?: string | null 
  * acessória, valores que o Dealernet não lança no Valor Contábil. Quando o
  * valor escriturado do XML bate com a planilha, é ele que vale.
  */
-function valorXmlComparavel(xml: XmlNfeData, planilhaVal: number | null | undefined): number {
+export function valorXmlComparavel(xml: XmlNfeData, planilhaVal: number | null | undefined): number {
   if (planilhaVal != null) {
     const esc = xml.vEscriturado;
     if (esc != null && Math.abs(planilhaVal - esc) <= 0.01) return esc;
     // Dealernet não soma PIS/COFINS (ST) destacados no vNF
     const semPisCofins = +(xml.vNF - (xml.vPIS || 0) - (xml.vCOFINS || 0)).toFixed(2);
     if ((xml.vPIS || xml.vCOFINS) && Math.abs(planilhaVal - semPisCofins) <= 0.01) return semPisCofins;
+    // Dealernet pode escriturar sem o IPI (ex.: IPI lançado à parte)
+    if (xml.vIPI) {
+      const semIpi = +(xml.vNF - xml.vIPI).toFixed(2);
+      if (Math.abs(planilhaVal - semIpi) <= 0.01) return semIpi;
+      const semIpiPisCofins = +(semPisCofins - xml.vIPI).toFixed(2);
+      if (Math.abs(planilhaVal - semIpiPisCofins) <= 0.01) return semIpiPisCofins;
+    }
   }
   return xml.vNF;
 }
