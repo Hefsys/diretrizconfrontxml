@@ -283,3 +283,24 @@ export function autoDetectSheet(workbook: XLSX.WorkBook): string {
   }
   return names[0] ?? '';
 }
+
+/**
+ * Lê o CNPJ da empresa no cabeçalho do relatório (ex.: RFS008 "CNPJ: 11.696.408/0001-66").
+ * Retorna só os dígitos, ou null quando o cabeçalho não traz CNPJ.
+ */
+export function extractHeaderCnpj(workbook: XLSX.WorkBook, sheetName: string): string | null {
+  const ws = workbook.Sheets[sheetName];
+  if (!ws) return null;
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, blankrows: true, defval: null }).slice(0, 20);
+  for (const row of rows) {
+    if (!Array.isArray(row)) continue;
+    for (let i = 0; i < row.length; i++) {
+      if (!/^\s*CNPJ\s*:?\s*$/i.test(String(row[i] ?? ''))) continue;
+      for (let j = i + 1; j < Math.min(row.length, i + 15); j++) {
+        const digits = String(row[j] ?? '').replace(/\D/g, '');
+        if (digits.length === 14) return digits;
+      }
+    }
+  }
+  return null;
+}

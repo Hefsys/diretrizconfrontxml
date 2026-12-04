@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import logoDiretriz from '@/assets/logo-diretriz-vertical.png';
 
 class ResultsErrorBoundary extends Component<{ children: ReactNode; onReset: () => void }, { error: Error | null }> {
@@ -96,7 +97,24 @@ function Index() {
     setProgressLabel('');
     try {
       const { parseXmlFiles } = await import('@/lib/xml-parser');
-      const { parseSheet } = await import('@/lib/excel-parser');
+      const { parseSheet, extractHeaderCnpj } = await import('@/lib/excel-parser');
+
+      // 0. A planilha precisa ser da empresa selecionada (CNPJ do cabeçalho)
+      if (workbook) {
+        const { data: emp } = await supabase.from('empresas').select('cnpj, razao_social').eq('id', empId).maybeSingle();
+        const cnpjEmpresa = String(emp?.cnpj ?? '').replace(/\D/g, '');
+        for (const sheet of selectedSheets) {
+          const cnpjPlanilha = extractHeaderCnpj(workbook, sheet);
+          if (cnpjPlanilha && cnpjEmpresa.length === 14 && cnpjPlanilha !== cnpjEmpresa) {
+            const fmt = cnpjPlanilha.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+            toast.error(
+              `A planilha enviada é do CNPJ ${fmt}, mas a empresa selecionada é ${emp?.razao_social ?? ''}. Selecione a empresa correta.`,
+              { duration: 12000 }
+            );
+            return;
+          }
+        }
+      }
       const { runConfronto } = await import('@/lib/confronto-engine');
       const { salvarXmls, carregarXmlsDaEmpresa, mesclarXmls } = await import('@/lib/xml-storage');
       const { salvarLinhasExcel, carregarLinhasDaEmpresa, mesclarLinhas } = await import('@/lib/excel-storage');
@@ -132,7 +150,9 @@ function Index() {
       }
       const historicoLinhas = await carregarLinhasDaEmpresa(empId, (carregadas, total) =>
         setProgressLabel(`Carregando base de planilhas: ${carregadas} de ${total}`));
-      const todasLinhas = mesclarLinhas(novasLinhas, historicoLinhas);
+      // Com planilha enviada, o confronto usa só a planilha da vez;
+      // a base histórica só entra quando nenhuma planilha é enviada.
+      const todasLinhas = novasLinhas.length > 0 ? mesclarLinhas(novasLinhas, []) : historicoLinhas;
 
       if (todasLinhas.length === 0) {
         toast.error('Nenhuma linha de planilha disponível para esta empresa. Envie um Excel.');
