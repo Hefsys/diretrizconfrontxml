@@ -61,6 +61,10 @@ function cnpjOkFallback(x: { cnpjEmitente?: string | null; cnpjDest?: string | n
 /** Mesmo grupo (raiz de 8 dígitos do CNPJ) — matriz/filial. Só usar junto com valor. */
 function cnpjRaizOk(x: { cnpjEmitente?: string | null; cnpjDest?: string | null }, rowCnpj: string | null | undefined): boolean {
   if (cnpjOkFallback(x, rowCnpj)) return true;
+  // XML sem destinatário gravado (importado antes da leitura do <dest>): o CNPJ
+  // da planilha pode ser o do destinatário (nota emitida pela própria empresa,
+  // ex.: garantia/devolução). Só é chamado junto com nº + série + valor iguais.
+  if (!cleanCnpj(x.cnpjDest ?? '')) return true;
   const c = cleanCnpj(rowCnpj ?? '');
   if (c.length !== 14) return false;
   return xmlCnpjList(x).some((v) => v.length === 14 && v.slice(0, 8) === c.slice(0, 8));
