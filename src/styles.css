@@ -160,3 +160,15 @@
     font-weight: 600;
   }
 }
+
+/* Tema escuro: textos em azul-escuro da marca ficam brancos para leitura */
+.dark .text-diretriz-dark,
+.dark .hover\:text-diretriz-dark:hover {
+  color: var(--foreground);
+}
+.dark .border-diretriz-dark\/30,
+.dark .hover\:border-diretriz-dark\/40:hover {
+  border-color: oklch(0.96 0.01 265 / 0.35);
+}
+.dark .bg-diretriz-dark\/10 { background-color: oklch(0.96 0.01 265 / 0.12); }
+.dark .hover\:bg-diretriz-dark\/5:hover { background-color: oklch(0.96 0.01 265 / 0.08); }
