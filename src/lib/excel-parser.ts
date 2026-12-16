@@ -251,6 +251,7 @@ export function parseSheet(workbook: XLSX.WorkBook, sheetName: string): ExcelNfe
       valorContabil: valor,
       vBC: colMap.vBC >= 0 ? parseCell(row[colMap.vBC]) : 0,
       vICMS: colMap.vICMS >= 0 ? parseCell(row[colMap.vICMS]) : 0,
+      icmsInformado: colMap.vICMS >= 0,
       vST: colMap.vST >= 0 ? parseCell(row[colMap.vST]) : 0,
       rowIndex: i,
       sheetName,

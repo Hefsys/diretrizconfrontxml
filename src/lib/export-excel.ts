@@ -24,6 +24,9 @@ export function exportResults(results: ConfrontoResult[]): void {
     'Valor Planilha': formatCurrency(r.valorPlanilha),
     'Valor XML': formatCurrency(r.valorXml),
     Diferença: r.diferenca !== null ? formatCurrency(r.diferenca) : '',
+    'ICMS Planilha': formatCurrency(r.icmsPlanilha ?? null),
+    'ICMS XML': formatCurrency(r.icmsXml ?? null),
+    'Diferença ICMS': formatCurrency(r.diferencaIcms ?? null),
     'Chave NF-e': r.chNFe,
     Aba: r.sheetName ?? '',
   }));
@@ -36,7 +39,8 @@ export function exportResults(results: ConfrontoResult[]): void {
   ws['!cols'] = [
     { wch: 22 }, { wch: 10 }, { wch: 8 }, { wch: 12 },
     { wch: 18 }, { wch: 35 }, { wch: 16 }, { wch: 16 },
-    { wch: 14 }, { wch: 48 }, { wch: 20 },
+    { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 },
+    { wch: 48 }, { wch: 20 },
   ];
 
   XLSX.writeFile(wb, 'confronto-nfe-resultado.xlsx');

@@ -99,7 +99,43 @@ function valorBate(xml: XmlNfeData, planilhaVal: number | null | undefined): boo
   return planilhaVal != null && Math.abs(valorXmlComparavel(xml, planilhaVal) - planilhaVal) <= 0.01;
 }
 
+/**
+ * ICMS só é comparado quando o relatório informa essa coluna. Registros antigos
+ * não têm o indicador; nesse caso, um valor diferente de zero comprova que a
+ * coluna existia e evita tratar relatórios sem ICMS como se tivessem ICMS zero.
+ */
+function valorIcmsInformado(row: Pick<ExcelNfeData, 'vICMS' | 'icmsInformado'>): number | null {
+  const valor = Number.isFinite(row.vICMS) ? row.vICMS : 0;
+  if (row.icmsInformado === true) return valor;
+  if (row.icmsInformado === false) return null;
+  return Math.abs(valor) > 0.000001 ? valor : null;
+}
 
+function calcularDiferencaIcms(icmsPlanilha: number | null, icmsXml: number | null | undefined): number | null {
+  if (icmsPlanilha == null || icmsXml == null) return null;
+  return +(icmsPlanilha - icmsXml).toFixed(2);
+}
+
+function divergiu(diferenca: number | null): boolean {
+  return diferenca != null && Math.abs(diferenca) > 0.01;
+}
+
+function statusComparacao(cancelada: boolean, diferencaTotal: number, diferencaIcms: number | null): ConfrontoStatusResultado {
+  if (cancelada) return 'cancelada';
+  return Math.abs(diferencaTotal) <= 0.01 && !divergiu(diferencaIcms) ? 'ok' : 'divergente';
+}
+
+type ConfrontoStatusResultado = ConfrontoResult['status'];
+
+function dadosIcms(row: ExcelNfeData, xml: XmlNfeData) {
+  const icmsPlanilha = valorIcmsInformado(row);
+  const icmsXml = xml.vICMS ?? 0;
+  return {
+    icmsPlanilha,
+    icmsXml,
+    diferencaIcms: calcularDiferencaIcms(icmsPlanilha, icmsXml),
+  };
+}
 
 export function recomputeSummary(results: ConfrontoResult[]): ConfrontoSummary {
   return {
@@ -186,14 +222,28 @@ export function refreshPlanilhaValues(
     const sameSerie = cand.filter((c) => normSerie(c.serie) === normSerie(row.serie));
     const lista = sameSerie.length > 0 ? sameSerie : cand;
     if (lista.length !== 1) return row; // ambíguo ou inexistente: não mexe
-    const novo = lista[0].valorContabil;
-    if (novo == null || Math.abs(novo - row.valorPlanilha) <= 0.01) return row;
+    const linha = lista[0];
+    if (!linha) return row;
+    const novo = linha.valorContabil;
+    if (novo == null) return row;
+    const novoIcms = valorIcmsInformado(linha);
+    const icmsAtual = row.icmsPlanilha ?? null;
+    const valorMudou = Math.abs(novo - row.valorPlanilha) > 0.01;
+    const icmsMudou = novoIcms == null || icmsAtual == null
+      ? novoIcms !== icmsAtual
+      : Math.abs(novoIcms - icmsAtual) > 0.01;
+    if (!valorMudou && !icmsMudou) return row;
+    const diferencaIcms = calcularDiferencaIcms(novoIcms, row.icmsXml);
     changed++;
     return {
       ...row,
       valorPlanilha: novo,
+      icmsPlanilha: novoIcms,
+      diferencaIcms,
       isZerada: novo === 0,
-      status: row.valorXml != null && row.status !== 'ausente_xml' ? 'divergente' : row.status,
+      status: row.valorXml != null && row.status !== 'ausente_xml' && (valorMudou || (icmsMudou && divergiu(diferencaIcms)))
+        ? 'divergente'
+        : row.status,
     } as ConfrontoResult;
   });
   return { results: out, changed };
@@ -202,7 +252,8 @@ export function refreshPlanilhaValues(
 export function reconcileMissing(
   currentResults: ConfrontoResult[],
   newXmlData: XmlNfeData[],
-  monthFilter?: (row: ConfrontoResult) => boolean
+  monthFilter?: (row: ConfrontoResult) => boolean,
+  options?: { revisitOk?: boolean }
 ): { results: ConfrontoResult[]; summary: ConfrontoSummary; matched: number; unmatched: number } {
   const results = [...currentResults];
   let matched = 0;
@@ -217,9 +268,9 @@ export function reconcileMissing(
 
   for (let i = 0; i < results.length; i++) {
     const row = results[i];
-    // Revisita ausentes e também divergentes: uma divergência pode ser apenas
-    // despesa acessória (PIS/COFINS ST) somada ao vNF, resolvida ao recomparar.
-    const revisitando = row.status === 'divergente';
+    // Revisita ausentes e divergentes; na reconciliação completa da base,
+    // também revisita OKs para descobrir diferenças de ICMS antes não salvas.
+    const revisitando = row.status === 'divergente' || (options?.revisitOk === true && row.status === 'ok');
     if (row.status !== 'ausente_xml' && !revisitando) continue;
     if (monthFilter && !monthFilter(row)) continue;
 
@@ -298,11 +349,16 @@ export function reconcileMissing(
     const planilhaVal = (row.valorPlanilha ?? 0);
     const valorXml = valorXmlComparavel(xml, planilhaVal);
     const diff = Math.abs(planilhaVal - valorXml);
+    const icmsPlanilha = row.icmsPlanilha ?? null;
+    const diferencaIcms = calcularDiferencaIcms(icmsPlanilha, xml.vICMS ?? 0);
     results[i] = {
       ...row,
-      status: xml.cancelada ? 'cancelada' : (diff <= 0.01 ? 'ok' : 'divergente'),
+      status: statusComparacao(xml.cancelada, diff, diferencaIcms),
       valorXml,
       diferenca: xml.cancelada ? null : (diff > 0.01 ? planilhaVal - valorXml : 0),
+      icmsPlanilha,
+      icmsXml: xml.vICMS ?? 0,
+      diferencaIcms,
       chNFe: xml.chNFe || row.chNFe,
       nomeEmitente: row.nomeEmitente || xml.xNome,
     };
@@ -334,6 +390,9 @@ export function reconcileMissing(
       valorPlanilha: null,
       valorXml: xml.vNF,
       diferenca: null,
+      icmsPlanilha: null,
+      icmsXml: xml.vICMS ?? 0,
+      diferencaIcms: null,
       chNFe: xml.chNFe,
     });
     unmatched++;
@@ -450,12 +509,14 @@ export function reconcileExcel(
     const row = newExcelRows[rowIdx];
     const xmlVal = xmlRow.valorXml;
     const planilhaVal = row.valorContabil;
-    // Recalcula status: se há XML, compara; se não, mantém ausente_xml.
-    let newStatus = xmlRow.status;
+    const icmsPlanilha = valorIcmsInformado(row);
+    const diferencaIcms = calcularDiferencaIcms(icmsPlanilha, xmlRow.icmsXml);
+    // Recalcula total e ICMS: se há XML, compara; se não, mantém ausente_xml.
+    let newStatus: ConfrontoStatusResultado = xmlRow.status;
     let diff: number | null = xmlRow.diferenca;
     if (xmlVal != null) {
       const d = Math.abs(planilhaVal - xmlVal);
-      newStatus = d <= 0.01 ? 'ok' : 'divergente';
+      newStatus = statusComparacao(false, d, diferencaIcms);
       diff = d > 0.01 ? planilhaVal - xmlVal : 0;
     }
     results[i] = {
@@ -467,6 +528,8 @@ export function reconcileExcel(
       nomeEmitente: xmlRow.nomeEmitente || row.nomeEmitente,
       valorPlanilha: planilhaVal,
       diferenca: diff,
+      icmsPlanilha,
+      diferencaIcms,
       sheetName: row.sheetName,
       cfop: row.cfop,
       isFrete: row.isFrete,
@@ -495,6 +558,9 @@ export function reconcileExcel(
       valorPlanilha,
       valorXml: autoOk ? valorPlanilha : null,
       diferenca: autoOk ? 0 : null,
+      icmsPlanilha: valorIcmsInformado(row),
+      icmsXml: null,
+      diferencaIcms: null,
       chNFe: row.chNFe,
       sheetName: row.sheetName,
       cfop: row.cfop,
@@ -607,8 +673,9 @@ export function runConfronto(
       const valorPlanilha = row.valorContabil;
       const valorXmlComp = valorXmlComparavel(matchedXml, valorPlanilha);
       const diff = Math.abs(valorPlanilha - valorXmlComp);
+      const icms = dadosIcms(row, matchedXml);
       results.push({
-        status: matchedXml.cancelada ? 'cancelada' : (diff <= 0.01 ? 'ok' : 'divergente'),
+        status: statusComparacao(matchedXml.cancelada, diff, icms.diferencaIcms),
         nNF: row.nNF,
         serie: row.serie,
         data: row.dataDocumento || row.dataEntrada,
@@ -617,7 +684,7 @@ export function runConfronto(
         valorPlanilha,
         valorXml: valorXmlComp,
         diferenca: matchedXml.cancelada ? null : (diff > 0.01 ? valorPlanilha - valorXmlComp : 0),
-
+        ...icms,
         chNFe: matchedXml.chNFe,
         sheetName: row.sheetName,
         cfop: row.cfop,
@@ -640,6 +707,9 @@ export function runConfronto(
         valorPlanilha,
         valorXml: autoOk ? valorPlanilha : null,
         diferenca: autoOk ? 0 : null,
+        icmsPlanilha: valorIcmsInformado(row),
+        icmsXml: null,
+        diferencaIcms: null,
         chNFe: row.chNFe,
         sheetName: row.sheetName,
         cfop: row.cfop,
@@ -665,6 +735,9 @@ export function runConfronto(
       valorPlanilha: null,
       valorXml: xml.vNF,
       diferenca: null,
+      icmsPlanilha: null,
+      icmsXml: xml.vICMS ?? 0,
+      diferencaIcms: null,
       chNFe: xml.chNFe,
     });
   }

@@ -42,6 +42,8 @@ export interface ExcelNfeData {
   valorContabil: number;
   vBC: number;
   vICMS: number;
+  /** Verdadeiro quando o relatório possui coluna de ICMS; ausente em registros antigos. */
+  icmsInformado?: boolean;
   vST: number;
   rowIndex: number;
   sheetName: string;
@@ -93,6 +95,10 @@ export interface ConfrontoResult {
   valorPlanilha: number | null;
   valorXml: number | null;
   diferenca: number | null;
+  /** ICMS escriturado e do XML; a diferença é nula quando a planilha não informa ICMS. */
+  icmsPlanilha?: number | null;
+  icmsXml?: number | null;
+  diferencaIcms?: number | null;
   chNFe: string;
   sheetName?: string;
   cfop?: string;

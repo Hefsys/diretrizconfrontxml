@@ -341,10 +341,11 @@ export function ResultsSection({ results: initialResults, summary: initialSummar
       const { results: atualizados } = refreshPlanilhaValues(results, linhasBase);
 
       etapa = 'reconciliar com a base';
-      // Divergentes também podem ser recomparados com o XML da mesma chave
+      // OKs também precisam ser revalidados: análises antigas não tinham ICMS
+      // nos resultados e podem esconder uma divergência com o total igual.
       const existentes = new Set(
         atualizados
-          .filter((r) => r.status === 'ok' || r.status === 'cancelada')
+          .filter((r) => r.status === 'cancelada')
           .map((r) => r.chNFe)
           .filter((c) => !!c && c.length === 44)
       );
@@ -353,7 +354,8 @@ export function ResultsSection({ results: initialResults, summary: initialSummar
       const { results: newResults, summary: newSummary, matched } = reconcileMissing(
         atualizados,
         candidatos,
-        monthFilterFn()
+        monthFilterFn(),
+        { revisitOk: true }
       );
       // Não transformar toda a base em "Não escriturado": manter só linhas já existentes + as reconciliadas
       const keys = new Set(results.map((r) => (r.chNFe && r.chNFe.length === 44 ? `ch:${r.chNFe}` : `n:${r.nNF}|${r.serie}|${r.valorPlanilha ?? r.valorXml ?? ''}`)));
@@ -733,6 +735,8 @@ export function ResultsSection({ results: initialResults, summary: initialSummar
                 <TableBody>
                   {paged.map((row, i) => {
                     const cfg = STATUS_CONFIG[row.status];
+                    const temDifTotal = row.diferenca != null && row.diferenca !== 0;
+                    const temDifIcms = row.diferencaIcms != null && row.diferencaIcms !== 0;
                     return (
                       <TableRow key={pageStart + i} className={i % 2 === 0 ? '' : 'bg-muted/30'}>
 
@@ -751,10 +755,17 @@ export function ResultsSection({ results: initialResults, summary: initialSummar
                         <TableCell className="max-w-[200px] truncate">{row.nomeEmitente}</TableCell>
                         <TableCell className="text-right font-mono">{formatCurrency(row.valorPlanilha)}</TableCell>
                         <TableCell className="text-right font-mono">{formatCurrency(row.valorXml)}</TableCell>
-                        <TableCell className={`text-right font-mono ${row.diferenca && row.diferenca !== 0 ? 'font-bold text-amber-600 dark:text-amber-300' : ''}`}>
-                          {row.diferenca !== null && row.diferenca !== 0
-                            ? formatCurrency(row.diferenca)
-                            : '—'}
+                        <TableCell
+                          className={`text-right font-mono ${temDifTotal || temDifIcms ? 'font-bold text-amber-600 dark:text-amber-300' : ''}`}
+                          title={temDifIcms ? `ICMS planilha: ${formatCurrency(row.icmsPlanilha)} · ICMS XML: ${formatCurrency(row.icmsXml)}` : undefined}
+                        >
+                          {temDifTotal && <div>{formatCurrency(row.diferenca)}</div>}
+                          {temDifIcms && (
+                            <div className={temDifTotal ? 'text-xs' : ''}>
+                              ICMS: {formatCurrency(row.diferencaIcms)}
+                            </div>
+                          )}
+                          {!temDifTotal && !temDifIcms && '—'}
                         </TableCell>
                         <TableCell>
                           {row.chNFe ? (
